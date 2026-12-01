@@ -4,6 +4,7 @@ ROS 2 Humble + Gazebo 11 workspace for a stationary UR5 arm that finds an EV
 charging port with an eye-in-hand camera and plugs a CCS-style connector
 into it.
 
+DEMO video links : https://drive.google.com/drive/folders/1Qpn_59jbgP-G2ZUmUvRrr4QyDvHXE5bM?usp=sharing
 What is in here:
 
 * the robot model: a UR5 (from `ur_description`) on a 0.64 m pedestal, with
