@@ -1,0 +1,26 @@
+# apriltag_ros parameters for the charge-port tag.
+# sim_launch.py remaps image_rect -> /camera/image_raw and
+# camera_info -> /camera/camera_info (Gazebo RGB-D camera).
+# qos_profile stays "default" (reliable) so it matches libgazebo_ros_camera.
+apriltag:
+  ros__parameters:
+    image_transport: raw
+    family: 36h11
+    size: 0.10
+    max_hamming: 0
+    qos_profile: default
+
+    detector:
+      threads: 2
+      decimate: 1.0
+      blur: 0.0
+      refine: true
+      sharpening: 0.25
+      debug: false
+
+    pose_estimation_method: pnp
+
+    tag:
+      ids: [0]
+      frames: ["tag36h11:0"]
+      sizes: [0.10]

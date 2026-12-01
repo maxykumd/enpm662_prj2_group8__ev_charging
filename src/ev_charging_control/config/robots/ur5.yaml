@@ -1,0 +1,54 @@
+# =============================================================================
+# Robot profile: UR5 (the default).
+#
+# Everything that changes between arm types lives in one file like this.
+# Pick a profile with   robot:=ur5   (launch files)   or   --robot ur5
+# (offline_check). To try another arm, copy this file to robots/<type>.yaml
+# and edit it (see robots/ur3.yaml).
+#
+# Read by: sim_bringup.launch.py (xacro args, FSM home pose, world/panel),
+# port_pose_sim_node (ground-truth port pose), offline_check and the tests.
+# =============================================================================
+
+# Arm type, passed to master.urdf.xacro (ur_description) and used to pick
+# the DH table in kinematics.UR_DH_TABLES.
+ur_type: ur5
+
+# base_link height above the floor [m]. Passed to the xacro as
+# pedestal_height, and used as the robot base pose in the world.
+pedestal_height: 0.64
+
+# Home / scan pose for the docking FSM (plug tip pose in base_link).
+# From here the wrist camera sees the tag of all 3 presets (about 10 deg
+# margin inside the 60 x 47 deg field of view).
+home:
+  tcp_xyz: [0.30, 0.0, 0.50]
+  pitch_down_deg: 35.0
+  q_seed: [-1.183, -2.07, 1.504, 1.641, 0.71, 2.19]   # elbow-up IK seed
+
+# AprilTag pose in the port frame (vehicle_panel.urdf.xacro): 0.13 m beside
+# the socket (panel +Y = port -x), tag face 3.5 mm in front of the socket
+# face, apriltag_ros axes (x = down, y = panel +Y, z into the panel).
+# Same panel for every robot, so this block is the same in every profile.
+tag_in_port: {xyz: [-0.13, 0.0, 0.0035], rpy: [3.14159265, 0.0, -1.57079633]}
+
+# Docking scenarios from the proposal (section 4-4). World frame, metres.
+# 'world' = a world file in ev_charger_description/worlds/ that already has
+# the panel at this pose (a test checks they agree). A preset WITHOUT
+# 'world' gets an empty world and the panel spawned at port_xyz.
+presets:
+  sedan:            # Preset 1: 0.6 m port height, 0 deg parking angle
+    port_xyz: [0.65, 0.0, 0.6]
+    yaw_deg: 0.0
+    pitch_deg: 0.0
+    world: sedan_06m.world
+  suv:              # Preset 2: 0.9 m port height, 0 deg
+    port_xyz: [0.65, 0.0, 0.9]
+    yaw_deg: 0.0
+    pitch_deg: 0.0
+    world: suv_09m.world
+  angled:           # Preset 3: 0.6 m, 15 deg vehicle yaw offset
+    port_xyz: [0.65, 0.0, 0.6]
+    yaw_deg: 15.0
+    pitch_deg: 0.0
+    world: angled_15deg.world

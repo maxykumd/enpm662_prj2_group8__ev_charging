@@ -1,0 +1,47 @@
+# =============================================================================
+# Robot profile: UR3 (best guess, NOT the default).
+#
+# Use it with   robot:=ur3   (sim_bringup.launch.py)   or   --robot ur3
+# (offline_check). Same layout as robots/ur5.yaml; read that file first.
+#
+# A UR3 reaches about 0.5 m (UR5: 0.85 m), so compared with the UR5 profile:
+#   * the panel is 0.50 m in front of the robot instead of 0.65 m
+#   * the pedestal is 0.45 m instead of 0.64 m (the proposal's 0.6 m and
+#     0.9 m port heights stay the same)
+#     An offline search found that with a 0.45 m pedestal every preset works
+#     with the port 0.45 - 0.55 m away, with the elbow and wrist staying
+#     clear of the pedestal; 0.50 m is in the middle. A taller pedestal (0.60)
+#     made the elbow dip into the pedestal for the 0.6 m ports.
+#   * the presets have no 'world' file: sim_bringup starts an empty world and
+#     spawns the real panel (ev_charger_description/models/vehicle_panel) here.
+# Checked offline only (offline_check and tests). Not yet run in Gazebo.
+# =============================================================================
+
+ur_type: ur3
+
+pedestal_height: 0.45
+
+# The camera sees the tag of all 3 presets from here (about 11 deg margin),
+# and of the poses that do, this one needs the least joint travel to reach
+# the pre-insert pose of every preset (at most 1.9 rad on one joint).
+home:
+  tcp_xyz: [0.0, 0.0, 0.35]
+  pitch_down_deg: 0.0
+  q_seed: [2.611, -1.479, 2.134, 2.487, 2.102, 0.0]
+
+# Same panel as the UR5 profile, so the same tag offset.
+tag_in_port: {xyz: [-0.13, 0.0, 0.0035], rpy: [3.14159265, 0.0, -1.57079633]}
+
+presets:
+  sedan:            # Preset 1: 0.6 m port height, 0 deg parking angle
+    port_xyz: [0.50, 0.0, 0.6]
+    yaw_deg: 0.0
+    pitch_deg: 0.0
+  suv:              # Preset 2: 0.9 m port height, 0 deg
+    port_xyz: [0.50, 0.0, 0.9]
+    yaw_deg: 0.0
+    pitch_deg: 0.0
+  angled:           # Preset 3: 0.6 m, 15 deg vehicle yaw offset
+    port_xyz: [0.50, 0.0, 0.6]
+    yaw_deg: 15.0
+    pitch_deg: 0.0

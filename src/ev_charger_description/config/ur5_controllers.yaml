@@ -1,0 +1,59 @@
+# Loaded by the single gazebo_ros2_control plugin in master.urdf.xacro.
+# controller_manager is the node that plugin creates; the two controllers
+# below are spawned by sim_launch.py after the robot is in Gazebo.
+controller_manager:
+  ros__parameters:
+    use_sim_time: true
+    update_rate: 100
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    # Named arm_controller so ev_charging_control's docking FSM finds its
+    # action at /arm_controller/follow_joint_trajectory.
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+joint_state_broadcaster:
+  ros__parameters: {}
+
+arm_controller:
+  ros__parameters:
+    joints:
+      - shoulder_pan_joint
+      - shoulder_lift_joint
+      - elbow_joint
+      - wrist_1_joint
+      - wrist_2_joint
+      - wrist_3_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+    allow_partial_joints_goal: false
+    constraints:
+      # Goal tolerance 0.005 rad (about 4 mm at full reach) instead of 0.1 rad
+      # (about 8 cm), so a "succeeded" result really means the arm got there.
+      stopped_velocity_tolerance: 0.02
+      goal_time: 1.0
+      shoulder_pan_joint:
+        trajectory: 0.2
+        goal: 0.005
+      shoulder_lift_joint:
+        trajectory: 0.2
+        goal: 0.005
+      elbow_joint:
+        trajectory: 0.2
+        goal: 0.005
+      wrist_1_joint:
+        trajectory: 0.2
+        goal: 0.005
+      wrist_2_joint:
+        trajectory: 0.2
+        goal: 0.005
+      wrist_3_joint:
+        trajectory: 0.2
+        goal: 0.005

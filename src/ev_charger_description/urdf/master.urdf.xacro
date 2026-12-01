@@ -1,0 +1,232 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="ev_charger">
+  <!--
+    Autonomous EV charging robot: pedestal, UR5, CCS-style plug, and wrist camera.
+    STL meshes are already in meters.
+
+    Two arguments make it easy to swap the arm:
+      ur_type         ur5 (default) or ur3 / ur10 ... (any type in ur_description)
+      pedestal_height height of base_link above the floor [m]. The pedestal mesh
+                      is 0.64 m tall and is stretched in z to this height.
+    ev_charging_control's launch files pass both from config/robots/<ur_type>.yaml.
+    Example:  xacro master.urdf.xacro ur_type:=ur3 pedestal_height:=0.45
+  -->
+
+  <xacro:arg name="ur_type" default="ur5"/>
+  <xacro:arg name="pedestal_height" default="0.64"/>
+  <xacro:property name="ur_type" value="$(arg ur_type)"/>
+  <xacro:property name="pedestal_height" value="$(arg pedestal_height)"/>
+  <!-- the STL is 0.64 m tall; stretch it in z to the requested height -->
+  <xacro:property name="pedestal_z_scale" value="${pedestal_height / 0.64}"/>
+
+  <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
+
+  <material name="pedestal_gray">
+    <color rgba="0.22 0.23 0.25 1"/>
+  </material>
+  <material name="plug_dark">
+    <color rgba="0.12 0.12 0.14 1"/>
+  </material>
+  <material name="bracket_black">
+    <color rgba="0.05 0.05 0.05 1"/>
+  </material>
+
+  <link name="world"/>
+
+  <link name="pedestal_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find ev_charger_description)/meshes/stl/pedestal.stl" scale="1 1 ${pedestal_z_scale}"/>
+      </geometry>
+      <material name="pedestal_gray"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find ev_charger_description)/meshes/stl/pedestal.stl" scale="1 1 ${pedestal_z_scale}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 ${0.28 * pedestal_z_scale}" rpy="0 0 0"/>
+      <mass value="18.0"/>
+      <inertia ixx="0.65" ixy="0" ixz="0" iyy="0.65" iyz="0" izz="0.08"/>
+    </inertial>
+  </link>
+
+  <joint name="world_to_pedestal" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="world"/>
+    <child link="pedestal_link"/>
+  </joint>
+
+  <!--
+    Humble ur_description exposes the arm as the ur_robot macro.
+    name, ur_type, and sim_gazebo select the simulated arm (UR5 by default).
+    base_link is fixed to the top of the pedestal (pedestal_height, 0.64 m by default).
+  -->
+  <xacro:ur_robot
+    name="${ur_type}"
+    tf_prefix=""
+    parent="pedestal_link"
+    ur_type="${ur_type}"
+    sim_gazebo="true"
+    sim_ignition="false"
+    joint_limits_parameters_file="$(find ur_description)/config/${ur_type}/joint_limits.yaml"
+    kinematics_parameters_file="$(find ur_description)/config/${ur_type}/default_kinematics.yaml"
+    physical_parameters_file="$(find ur_description)/config/${ur_type}/physical_parameters.yaml"
+    visual_parameters_file="$(find ur_description)/config/${ur_type}/visual_parameters.yaml">
+    <origin xyz="0 0 ${pedestal_height}" rpy="0 0 0"/>
+  </xacro:ur_robot>
+
+  <!-- Plug extends +0.14 m along tool0 +Z. The tip frame is the nose of the plug. -->
+  <link name="ev_plug_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find ev_charger_description)/meshes/stl/ev_plug.stl"/>
+      </geometry>
+      <material name="plug_dark"/>
+    </visual>
+    <collision name="plug">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find ev_charger_description)/meshes/stl/ev_plug.stl"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.055" rpy="0 0 0"/>
+      <mass value="0.35"/>
+      <inertia ixx="0.0008" ixy="0" ixz="0" iyy="0.0008" iyz="0" izz="0.00015"/>
+    </inertial>
+  </link>
+
+  <joint name="tool0_to_ev_plug" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="tool0"/>
+    <child link="ev_plug_link"/>
+  </joint>
+
+  <link name="ev_plug_tip">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+
+  <joint name="tool0_to_ev_plug_tip" type="fixed">
+    <origin xyz="0 0 0.14" rpy="0 0 0"/>
+    <parent link="tool0"/>
+    <child link="ev_plug_tip"/>
+  </joint>
+
+  <!-- Low friction on the plug nose so it slides into the panel socket. -->
+  <gazebo reference="ev_plug_link">
+    <mu1>0.1</mu1>
+    <mu2>0.1</mu2>
+  </gazebo>
+
+  <link name="camera_bracket_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find ev_charger_description)/meshes/stl/camera_bracket.stl"/>
+      </geometry>
+      <material name="bracket_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find ev_charger_description)/meshes/stl/camera_bracket.stl"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0.045 0.012" rpy="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+
+  <joint name="tool0_to_camera_bracket" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="tool0"/>
+    <child link="camera_bracket_link"/>
+  </joint>
+
+  <!--
+    camera_link +X points along tool0 +Z (rpy pitch -90 deg).
+    The optical child frame is the ROS optical convention (Z forward, X right, Y down).
+    The camera is a normal RGB camera (no depth): AprilTag detection only needs the
+    colour image and camera_info.
+  -->
+  <link name="camera_link">
+    <inertial>
+      <mass value="0.02"/>
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+    </inertial>
+  </link>
+
+  <joint name="tool0_to_camera" type="fixed">
+    <origin xyz="0 0.095 0.025" rpy="0 -1.5708 0"/>
+    <parent link="tool0"/>
+    <child link="camera_link"/>
+  </joint>
+
+  <link name="camera_optical_frame">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+
+  <joint name="camera_to_optical" type="fixed">
+    <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+  </joint>
+
+  <gazebo reference="camera_link">
+    <!-- Plain RGB camera (Gazebo sensor type "camera") -->
+    <sensor type="camera" name="camera">
+      <always_on>true</always_on>
+      <update_rate>30</update_rate>
+      <visualize>false</visualize>
+      <camera>
+        <horizontal_fov>1.047</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.02</near>
+          <far>5.0</far>
+        </clip>
+      </camera>
+      <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
+        <ros>
+          <remapping>camera/image_raw:=/camera/image_raw</remapping>
+          <remapping>camera/camera_info:=/camera/camera_info</remapping>
+        </ros>
+        <camera_name>camera</camera_name>
+        <frame_name>camera_optical_frame</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!--
+    ur_robot (sim_gazebo=true) already emits one ros2_control block whose
+    hardware plugin is gazebo_ros2_control/GazeboSystem. The Gazebo system
+    plugin is not part of that macro, so it is declared exactly once here.
+    hold_joints keeps the arm from falling until a controller claims the joints.
+    sim_launch.py flattens this URDF to one line and strips XML comments before
+    publishing it: gazebo_ros2_control 0.4 parses robot_description as a YAML
+    parameter override and rejects the raw multiline xacro output.
+  -->
+  <gazebo>
+    <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+      <parameters>$(find ev_charger_description)/config/ur5_controllers.yaml</parameters>
+      <hold_joints>true</hold_joints>
+    </plugin>
+  </gazebo>
+</robot>

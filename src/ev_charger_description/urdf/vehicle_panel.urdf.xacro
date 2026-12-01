@@ -1,0 +1,174 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="vehicle_panel">
+  <!--
+    Vehicle charge-port panel. Mesh units are meters (see scripts/generate_parts.py).
+
+    Local frame: the STL origin is the center of the front face. The body extends
+    +0.08 m in X (into the vehicle), +/-0.25 m in Y, and +/-0.20 m in Z.
+    The socket is a bore of radius 0.020 m and depth 0.065 m along +X, centered
+    on this origin. A 0.104 m bezel stands 2 mm proud of the front face at y=0.13.
+
+    AprilTag 36h11 id 0 is a 0.10 m black square on that bezel at
+    xyz="-0.003 0.13 0" (1 mm in front of the bezel). White modules are the tag
+    data bits. The pattern is oriented so the apriltag_ros frame (X right, Y down,
+    Z into the panel) has +Y along this link's +Y and +Z along this link's +X.
+    The socket center is therefore 0.13 m along tag -Y.
+  -->
+
+  <material name="panel_white">
+    <color rgba="0.93 0.93 0.93 1"/>
+  </material>
+  <material name="apriltag_black">
+    <color rgba="0.02 0.02 0.02 1"/>
+  </material>
+  <material name="apriltag_white">
+    <color rgba="0.96 0.96 0.96 1"/>
+  </material>
+
+  <link name="vehicle_panel_link">
+    <visual name="panel">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find ev_charger_description)/meshes/stl/vehicle_panel.stl"/>
+      </geometry>
+      <material name="panel_white"/>
+    </visual>
+    <collision name="socket">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find ev_charger_description)/meshes/stl/vehicle_panel.stl"/>
+      </geometry>
+    </collision>
+    <!-- 0.10 m AprilTag 36h11 id 0 plane on the raised bezel. -->
+    <visual name="apriltag_36h11_id0">
+      <origin xyz="-0.003 0.13 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.001 0.10 0.10"/>
+      </geometry>
+      <material name="apriltag_black"/>
+    </visual>
+    <visual name="apriltag_bit_0">
+      <origin xyz="-0.00390 0.09875 0.03125" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_1">
+      <origin xyz="-0.00390 0.09875 0.01875" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_2">
+      <origin xyz="-0.00390 0.09875 -0.00625" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_3">
+      <origin xyz="-0.00390 0.09875 -0.03125" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_4">
+      <origin xyz="-0.00390 0.11125 0.01875" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_5">
+      <origin xyz="-0.00390 0.11125 0.00625" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_6">
+      <origin xyz="-0.00390 0.11125 -0.00625" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_7">
+      <origin xyz="-0.00390 0.11125 -0.03125" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_8">
+      <origin xyz="-0.00390 0.12375 0.01875" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_9">
+      <origin xyz="-0.00390 0.12375 0.00625" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_10">
+      <origin xyz="-0.00390 0.13625 0.03125" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_11">
+      <origin xyz="-0.00390 0.13625 0.00625" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_12">
+      <origin xyz="-0.00390 0.14875 0.01875" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_13">
+      <origin xyz="-0.00390 0.14875 -0.00625" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_14">
+      <origin xyz="-0.00390 0.14875 -0.01875" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <visual name="apriltag_bit_15">
+      <origin xyz="-0.00390 0.16125 -0.00625" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.0006 0.0125 0.0125"/>
+      </geometry>
+      <material name="apriltag_white"/>
+    </visual>
+    <inertial>
+      <origin xyz="0.04 0 0" rpy="0 0 0"/>
+      <mass value="6.0"/>
+      <inertia ixx="0.205" ixy="0" ixz="0" iyy="0.0832" iyz="0" izz="0.1282"/>
+    </inertial>
+  </link>
+
+  <!-- Low friction on the panel socket mesh so the plug can slide in. -->
+  <gazebo reference="vehicle_panel_link">
+    <mu1>0.1</mu1>
+    <mu2>0.1</mu2>
+  </gazebo>
+</robot>

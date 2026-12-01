@@ -1,0 +1,51 @@
+# Parameters for the docking state machine that do NOT depend on the arm type.
+# The arm-specific ones (ur_type, home pose, IK seed) come from the robot
+# profile config/robots/<robot>.yaml: sim_bringup.launch.py robot:=ur5 loads
+# it and passes them to the FSM on top of this file.
+# Real robot: ev_charger_description (ur_description arm on a pedestal,
+# 0.14 m CCS plug, wrist camera).
+ev_docking_fsm:
+  ros__parameters:
+    # --- Kinematic model -------------------------------------------------
+    # urdf : chain parsed from robot_description (default, reads real limits)
+    # dh   : hand-derived UR5 DH table with analytic IK. Set dh_base_yaw_deg
+    #        to 180 for the real UR5 (ur_description's base_link is turned
+    #        180 deg from DH frame 0).
+    kinematics_source: urdf
+    dh_base_yaw_deg: 180.0
+    base_link: base_link
+    flange_link: tool0
+    tcp_xyz: [0.0, 0.0, 0.14]       # tool0 -> ev_plug_tip
+    tcp_rpy: [0.0, 0.0, 0.0]
+    joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint,
+                  wrist_1_joint, wrist_2_joint, wrist_3_joint]
+    joint_vel_limit: 3.14159        # 180 deg/s
+
+    # --- Home / scan ------------------------------------------------------
+    # home_tcp_xyz, home_pitch_down_deg, home_q_seed and ur_type: see
+    # config/robots/<robot>.yaml (they are different for each arm).
+    scan_pan_amplitude: 0.5
+    scan_period: 8.0
+    scan_timeout: 40.0
+    pose_samples: 10
+
+    # --- Perception contract ---------------------------------------------
+    port_pose_topic: /ev/port_pose
+    pose_is_tag: false               # true if perception publishes the TAG pose
+    # Tag 36h11 id 0 pose in the port frame, from vehicle_panel.urdf.xacro:
+    # 0.13 m to the side of the socket, tag face 3.5 mm proud of the socket
+    # face, tag z into the panel (= -port z). Same values as the robot profiles.
+    tag_in_port_xyz: [-0.13, 0.0, 0.0035]
+    tag_in_port_rpy: [3.14159265, 0.0, -1.57079633]
+
+    # --- Docking ------------------------------------------------------------
+    standoff: 0.10
+    insertion_depth: 0.05            # plug nose is 60 mm long, socket bore 65 mm
+    insertion_time: 4.0
+    approach_min_time: 3.0
+    pos_tol: 0.005                   # 5 mm
+    rot_tol_deg: 1.0
+    trials: 1
+    results_csv: ~/ev_docking_results.csv
+    controller_action: /arm_controller/follow_joint_trajectory
+    autostart: true
